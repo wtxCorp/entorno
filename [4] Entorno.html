@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa Geográfico del Ecosistema — GÉNESIS XP</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+  --void:    #04040a;
+  --deep:    #08081a;
+  --mid:     #0d0d28;
+  --snow:    #f0eee8;
+  --dim:     rgba(240,238,232,0.35);
+  --dimmer:  rgba(240,238,232,0.10);
+  --gold:    #c9943a;
+  --gold2:   #e8b85a;
+  --gold3:   #f5d68a;
+  --teal:    #1a8f8f;
+  --teal2:   #22b5b5;
+  --violet:  #6b4faa;
+  --violet2: #9b7fdc;
+  --coral:   #c0452a;
+  --coral2:  #e06040;
+  --green:   #2a7a4a;
+  --green2:  #3ab068;
+  --rose:    #a03060;
+  --rose2:   #d06090;
+  --slate:   #3060a0;
+  --slate2:  #5090d0;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--snow);
+  font-family: 'DM Mono', monospace;
+  overflow-x: hidden;
+  min-height: 100vh;
+  line-height: 1.6;
+}
+
+#cosmos {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 2rem 4rem;
+}
+
+/* ── ANIMATIONS ── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(30px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+@keyframes rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ── HERO ── */
+.hero {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 3rem 0 2rem;
+}
+
+.hero-eyebrow {
+  font-size: .58rem;
+  letter-spacing: .35em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1.5rem;
+  animation: fadeIn 1.5s ease both;
+}
+
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(2.5rem, 8vw, 4.5rem);
+  font-weight: 300;
+  letter-spacing: -.02em;
+  line-height: .95;
+  margin-bottom: 1.5rem;
+  animation: fadeIn 1.5s ease .2s both;
+}
+.hero-title em { color: var(--gold3); font-style: italic; }
+
+.hero-subtitle {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(.95rem, 2.2vw, 1.25rem);
+  color: var(--dim);
+  max-width: 800px;
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
+  animation: fadeIn 1.5s ease .4s both;
+}
+
+/* ── PROGRESS INDICATOR ── */
+.progress-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin: 2rem 0 3rem;
+  animation: fadeIn 1.5s ease .6s both;
+}
+
+.progress-step {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .75rem;
+  color: var(--dim);
+  transition: all .3s;
+}
+
+.progress-step.active {
+  color: var(--gold2);
+}
+
+.progress-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--dimmer);
+  transition: all .3s;
+}
+
+.progress-step.active .progress-dot {
+  background: var(--gold2);
+  box-shadow: 0 0 12px var(--gold);
+  animation: pulse 2s infinite;
+}
+
+.progress-step.completed .progress-dot {
+  background: var(--green2);
+}
+
+.progress-line {
+  width: 40px;
+  height: 1px;
+  background: var(--dimmer);
+}
+
+/* ── SECTION ── */
+.section {
+  margin: 3rem 0;
+  animation: fadeIn 1.5s ease both;
+}
+
+.sec-kicker {
+  font-size: .55rem;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 1rem;
+}
+
+.sec-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.6rem, 4vw, 2.5rem);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 1rem;
+}
+.sec-title em { color: var(--gold2); font-style: italic; }
+
+.sec-body {
+  color: var(--dim);
+  font-size: .92rem;
+  line-height: 1.7;
+  max-width: 720px;
+  margin-bottom: 2rem;
+}
+
+/* ── SECTORS QUICK SELECT ── */
+.sectors-quick {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1px;
+  background: var(--dimmer);
+  border: 1px solid var(--dimmer);
+  margin-bottom: 3rem;
+}
+
+.sector-quick-btn {
+  background: var(--void);
+  padding: 1.2rem 1rem;
+  border: none;
+  cursor: pointer;
+  transition: all .3s;
+  text-align: center;
+  color: var(--snow);
+  font-family: 'DM Mono', monospace;
+  font-size: .8rem;
+  position: relative;
+}
+
+.sector-quick-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: transparent;
+  transition: all .3s;
+}
+
+.sector-quick-btn:hover {
+  background: rgba(240,238,232,.04);
+}
+
+.sector-quick-btn:hover::before {
+  background: var(--gold);
+  height: 3px;
+}
+
+.sector-quick-btn.active {
+  background: var(--mid);
+}
+
+.sector-quick-btn.active::before {
+  background: var(--gold2);
+  height: 3px;
+}
+
+.sector-emoji-small {
+  font-size: 1.5rem;
+  display: block;
+  margin-bottom: .5rem;
+}
+
+/* ── CONTEXT PANEL ── */
+.context-panel {
+  display: none;
+  background: linear-gradient(135deg, var(--deep) 0%, var(--mid) 100%);
+  border: 1px solid var(--dimmer);
+  padding: 2rem;
+  border-radius: 4px;
+  margin-bottom: 2.5rem;
+  position: relative;
+  overflow: hidden;
+  animation: slideUp .5s ease both;
+}
+
+.context-panel.active {
+  display: block;
+}
+
+.context-panel::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--gold) 0%, var(--gold2) 50%, var(--gold3) 100%);
+}
+
+.context-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+.context-emoji {
+  font-size: 3rem;
+}
+
+.context-text {
+  flex: 1;
+}
+
+.context-text h2 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: .5rem;
+}
+
+.context-meta {
+  color: var(--gold2);
+  font-size: .82rem;
+  margin-bottom: .8rem;
+}
+
+.context-problem {
+  color: var(--dim);
+  font-size: .9rem;
+  line-height: 1.6;
+  padding: 1rem;
+  background: var(--void);
+  border-left: 3px solid var(--gold);
+  margin-top: 1rem;
+}
+
+/* ── GEOGRAPHIC SCALES ── */
+.geo-scales {
+  display: none;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+}
+
+.geo-scales.active {
+  display: grid;
+  animation: slideUp .6s ease both;
+}
+
+.scale-card {
+  background: var(--deep);
+  border: 1px solid var(--dimmer);
+  border-radius: 4px;
+  padding: 0;
+  transition: all .3s;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.scale-card:hover {
+  border-color: rgba(240,238,232,.2);
+  transform: translateY(-3px);
+}
+
+.scale-card.active {
+  border-color: var(--gold);
+}
+
+.scale-header {
+  padding: 1.5rem;
+  background: var(--void);
+  border-bottom: 1px solid var(--dimmer);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.scale-icon {
+  font-size: 2.5rem;
+}
+
+.scale-info {
+  flex: 1;
+}
+
+.scale-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--snow);
+  margin-bottom: .3rem;
+}
+
+.scale-subtitle {
+  font-size: .78rem;
+  color: var(--dim);
+}
+
+.scale-body {
+  padding: 1.5rem;
+}
+
+.scale-description {
+  color: var(--dim);
+  font-size: .88rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.scale-select-btn {
+  width: 100%;
+  padding: .8rem;
+  background: transparent;
+  border: 1px solid var(--dimmer);
+  color: var(--gold);
+  font-family: 'DM Mono', monospace;
+  font-size: .8rem;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all .3s;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.scale-select-btn:hover {
+  border-color: var(--gold);
+  background: rgba(201, 148, 58, 0.1);
+}
+
+.scale-card.active .scale-select-btn {
+  background: var(--gold);
+  color: var(--void);
+  border-color: var(--gold);
+}
+
+/* ── REGIONS GRID ── */
+.regions-container {
+  display: none;
+  animation: slideUp .6s ease both;
+}
+
+.regions-container.active {
+  display: block;
+}
+
+.regions-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding: 2rem;
+  background: var(--deep);
+  border: 1px solid var(--dimmer);
+  border-radius: 4px;
+}
+
+.regions-header h3 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.8rem;
+  font-weight: 400;
+  color: var(--gold2);
+  margin-bottom: .8rem;
+}
+
+.regions-header p {
+  color: var(--dim);
+  font-size: .9rem;
+  line-height: 1.6;
+}
+
+.regions-tabs {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.region-tab {
+  padding: .8rem 1.5rem;
+  background: var(--void);
+  border: 1px solid var(--dimmer);
+  color: var(--dim);
+  font-family: 'DM Mono', monospace;
+  font-size: .82rem;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all .3s;
+}
+
+.region-tab:hover {
+  border-color: var(--gold);
+  color: var(--snow);
+}
+
+.region-tab.active {
+  background: var(--gold);
+  color: var(--void);
+  border-color: var(--gold);
+}
+
+.regions-content {
+  display: none;
+}
+
+.regions-content.active {
+  display: block;
+}
+
+.regions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+  margin-bottom: 2rem;
+}
+
+.region-card {
+  background: var(--deep);
+  border: 1px solid var(--dimmer);
+  border-left: 3px solid var(--dimmer);
+  padding: 1.2rem;
+  border-radius: 3px;
+  transition: all .3s;
+  cursor: pointer;
+  position: relative;
+}
+
+.region-card:hover {
+  border-left-color: var(--gold);
+  background: rgba(240,238,232,.02);
+  transform: translateX(3px);
+}
+
+.region-card.selected {
+  border-left-color: var(--green2);
+  background: rgba(58, 176, 104, 0.05);
+}
+
+.region-card.selected::after {
+  content: '✓';
+  position: absolute;
+  top: .8rem;
+  right: .8rem;
+  width: 24px;
+  height: 24px;
+  background: var(--green2);
+  color: var(--void);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .9rem;
+  font-weight: bold;
+}
+
+.region-flag {
+  font-size: 2rem;
+  margin-bottom: .6rem;
+  display: block;
+}
+
+.region-name {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.15rem;
+  font-weight: 400;
+  margin-bottom: .4rem;
+  color: var(--snow);
+}
+
+.region-context {
+  color: var(--dim);
+  font-size: .78rem;
+  line-height: 1.5;
+  margin-bottom: .6rem;
+}
+
+.region-intensity {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .72rem;
+  color: var(--gold);
+}
+
+.intensity-indicator {
+  display: flex;
+  gap: 2px;
+}
+
+.intensity-bar {
+  width: 4px;
+  height: 12px;
+  background: var(--dimmer);
+  border-radius: 1px;
+}
+
+.intensity-bar.filled {
+  background: var(--gold);
+}
+
+/* ── GEOGRAPHIC MAP ── */
+.geographic-map {
+  display: none;
+  background: var(--deep);
+  border: 1px solid var(--gold);
+  border-radius: 4px;
+  padding: 2rem;
+  margin-top: 3rem;
+  animation: slideUp .5s ease both;
+}
+
+.geographic-map.active {
+  display: block;
+}
+
+.map-header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.map-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2rem;
+  font-weight: 400;
+  margin-bottom: 1rem;
+  color: var(--gold2);
+}
+
+.map-subtitle {
+  color: var(--dim);
+  font-size: .92rem;
+  line-height: 1.6;
+  max-width: 700px;
+  margin: 0 auto;
+}
+
+.map-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-bottom: 2rem;
+}
+
+.map-center {
+  text-align: center;
+  padding: 2rem;
+  background: linear-gradient(135deg, var(--mid) 0%, var(--deep) 100%);
+  border: 2px solid var(--gold);
+  border-radius: 4px;
+}
+
+.map-center-icon {
+  font-size: 3rem;
+  margin-bottom: 1rem;
+}
+
+.map-center-label {
+  font-size: .7rem;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: .8rem;
+}
+
+.map-center-content {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+  color: var(--snow);
+  line-height: 1.3;
+}
+
+.map-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--void);
+  border: 1px solid var(--dimmer);
+  padding: 1.5rem;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.stat-value {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 2.5rem;
+  font-weight: 400;
+  color: var(--gold2);
+  margin-bottom: .5rem;
+}
+
+.stat-label {
+  font-size: .8rem;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+
+.map-regions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+.map-region-card {
+  background: var(--void);
+  border: 1px solid var(--dimmer);
+  border-left: 3px solid var(--green2);
+  padding: 1.2rem;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.map-region-flag {
+  font-size: 2rem;
+}
+
+.map-region-info {
+  flex: 1;
+}
+
+.map-region-name {
+  font-size: .9rem;
+  font-weight: 500;
+  margin-bottom: .3rem;
+  color: var(--snow);
+}
+
+.map-region-scale {
+  font-size: .75rem;
+  color: var(--dim);
+}
+
+.map-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.map-btn {
+  padding: 1rem 2rem;
+  font-family: 'DM Mono', monospace;
+  font-size: .85rem;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all .3s;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  border: none;
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid var(--dimmer);
+  color: var(--snow);
+}
+
+.btn-secondary:hover {
+  border-color: var(--gold);
+  background: rgba(201, 148, 58, 0.1);
+}
+
+.btn-primary {
+  background: var(--gold);
+  color: var(--void);
+  font-weight: 500;
+}
+
+.btn-primary:hover {
+  background: var(--gold2);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(201, 148, 58, 0.3);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .wrap { padding: 0 1.5rem 3rem; }
+  .sectors-quick { grid-template-columns: repeat(2, 1fr); }
+  .geo-scales { grid-template-columns: 1fr; }
+  .regions-grid { grid-template-columns: 1fr; }
+  .map-regions { grid-template-columns: 1fr; }
+  .map-stats { grid-template-columns: 1fr; }
+  .progress-bar { flex-wrap: wrap; }
+  .map-actions { flex-direction: column; }
+  .regions-tabs { justify-content: flex-start; }
+}
+
+canvas {
+  display: block;
+}
+</style>
+</head>
+<body>
+
+<canvas id="cosmos"></canvas>
+
+<div class="wrap">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-eyebrow">GÉNESIS XP · Módulo de Exploración — Paso 4</div>
+    <h1 class="hero-title">Mapea tu <em>Geografía</em></h1>
+    <p class="hero-subtitle">
+      Los problemas no existen en el vacío — se manifiestan en geografías específicas con contextos únicos. <em>Identifica dónde tu problema cobra vida</em> y construye el mapa completo de tu ecosistema territorial.
+    </p>
+  </section>
+
+  <!-- PROGRESS BAR -->
+  <div class="progress-bar">
+    <div class="progress-step completed">
+      <span class="progress-dot"></span>
+      <span>Contexto</span>
+    </div>
+    <div class="progress-line"></div>
+    <div class="progress-step completed">
+      <span class="progress-dot"></span>
+      <span>Problema</span>
+    </div>
+    <div class="progress-line"></div>
+    <div class="progress-step completed">
+      <span class="progress-dot"></span>
+      <span>Consumidores</span>
+    </div>
+    <div class="progress-line"></div>
+    <div class="progress-step active">
+      <span class="progress-dot"></span>
+      <span>Geografía</span>
+    </div>
+  </div>
+
+  <!-- SECTION INTRO -->
+  <section class="section">
+    <div class="sec-kicker">01 · El problema tiene territorio</div>
+    <h2 class="sec-title">¿Dónde se manifiesta <em>con mayor intensidad?</em></h2>
+    <p class="sec-body">
+      La intensidad de un problema varía radicalmente entre geografías. El desperdicio alimentario en Dinamarca tiene causas diferentes al de India. La brecha digital rural en Alaska es distinta a la de la Amazonía brasileña. Selecciona primero el sector donde identificaste tu problema.
+    </p>
+  </section>
+
+  <!-- QUICK SECTOR SELECTOR -->
+  <div class="sectors-quick" id="sectorsQuick"></div>
+
+  <!-- CONTEXT PANEL -->
+  <div class="context-panel" id="contextPanel">
+    <div class="context-header">
+      <span class="context-emoji" id="contextEmoji"></span>
+      <div class="context-text">
+        <h2 id="contextSector"></h2>
+        <div class="context-meta">
+          <span id="contextComponent"></span>
+        </div>
+        <div class="context-problem">
+          <strong>Problema:</strong> <span id="problemText"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECTION SCALES -->
+  <section class="section">
+    <div class="sec-kicker">02 · Escala geográfica</div>
+    <h2 class="sec-title">¿A qué nivel <em>opera tu solución?</em></h2>
+    <p class="sec-body">
+      Los problemas y sus soluciones operan en diferentes escalas. Una app de movilidad urbana funciona a nivel ciudad. Una tecnología de desalinización puede ser regional. Una plataforma educativa puede ser global. Define la escala de tu ecosistema.
+    </p>
+  </section>
+
+  <!-- GEOGRAPHIC SCALES -->
+  <div class="geo-scales" id="geoScales">
+    <div class="scale-card" onclick="selectScale('local')">
+      <div class="scale-header">
+        <span class="scale-icon">🏘️</span>
+        <div class="scale-info">
+          <h3 class="scale-title">Local</h3>
+          <p class="scale-subtitle">Ciudad o municipio específico</p>
+        </div>
+      </div>
+      <div class="scale-body">
+        <p class="scale-description">
+          Tu solución está diseñada para una ciudad o comunidad específica. Requiere conocimiento íntimo del contexto local, stakeholders municipales y particularidades culturales.
+        </p>
+        <button class="scale-select-btn">Seleccionar escala</button>
+      </div>
+    </div>
+
+    <div class="scale-card" onclick="selectScale('national')">
+      <div class="scale-header">
+        <span class="scale-icon">🗺️</span>
+        <div class="scale-info">
+          <h3 class="scale-title">Nacional</h3>
+          <p class="scale-subtitle">País o región amplia</p>
+        </div>
+      </div>
+      <div class="scale-body">
+        <p class="scale-description">
+          Tu solución aplica a un país completo o región amplia (varios estados/provincias). Navegas regulación nacional, diversidad regional y políticas centralizadas.
+        </p>
+        <button class="scale-select-btn">Seleccionar escala</button>
+      </div>
+    </div>
+
+    <div class="scale-card" onclick="selectScale('regional')">
+      <div class="scale-header">
+        <span class="scale-icon">🌍</span>
+        <div class="scale-info">
+          <h3 class="scale-title">Regional</h3>
+          <p class="scale-subtitle">Continente o macrorregión</p>
+        </div>
+      </div>
+      <div class="scale-body">
+        <p class="scale-description">
+          Tu solución trasciende fronteras nacionales dentro de una región (América Latina, África Subsahariana, Sudeste Asiático). Requiere adaptación cultural pero comparte problemas comunes.
+        </p>
+        <button class="scale-select-btn">Seleccionar escala</button>
+      </div>
+    </div>
+
+    <div class="scale-card" onclick="selectScale('global')">
+      <div class="scale-header">
+        <span class="scale-icon">🌐</span>
+        <div class="scale-info">
+          <h3 class="scale-title">Global</h3>
+          <p class="scale-subtitle">Múltiples continentes</p>
+        </div>
+      </div>
+      <div class="scale-body">
+        <p class="scale-description">
+          Tu solución es aplicable globalmente con adaptaciones mínimas. El problema tiene características universales y tu propuesta puede escalar a través de culturas y contextos diversos.
+        </p>
+        <button class="scale-select-btn">Seleccionar escala</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- REGIONS CONTAINER -->
+  <div class="regions-container" id="regionsContainer">
+    <div class="regions-header">
+      <h3>Selecciona las zonas geográficas específicas</h3>
+      <p>Identifica los países, regiones o ciudades donde el problema se manifiesta con mayor intensidad y donde tu solución tiene mayor viabilidad de impacto.</p>
+    </div>
+
+    <div class="regions-tabs" id="regionsTabs"></div>
+
+    <div id="regionsContents"></div>
+  </div>
+
+  <!-- GEOGRAPHIC MAP -->
+  <div class="geographic-map" id="geographicMap">
+    <div class="map-header">
+      <div class="map-center-icon">🌍</div>
+      <h3 class="map-title">Tu Mapa Geográfico del Ecosistema</h3>
+      <p class="map-subtitle">
+        Has definido el territorio donde tu problema existe y tu solución operará. Este mapa geográfico completa la arquitectura de tu ecosistema.
+      </p>
+    </div>
+
+    <div class="map-visual">
+      <div class="map-center">
+        <div class="map-center-label">Tu problema</div>
+        <div class="map-center-content" id="mapProblem"></div>
+      </div>
+
+      <div class="map-stats">
+        <div class="stat-card">
+          <div class="stat-value" id="statScale">—</div>
+          <div class="stat-label">Escala</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statRegions">0</div>
+          <div class="stat-label">Zonas identificadas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="statCoverage">0%</div>
+          <div class="stat-label">Cobertura objetivo</div>
+        </div>
+      </div>
+
+      <div class="map-regions" id="mapRegionsList"></div>
+    </div>
+
+    <div class="map-actions">
+      <button class="map-btn btn-secondary" onclick="resetGeography()">← Explorar otra geografía</button>
+      <button class="map-btn btn-primary" onclick="completeEcosystem()">Completar Ecosistema →</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── STARFIELD ANIMATION ──
+const canvas = document.getElementById('cosmos');
+const ctx = canvas.getContext('2d');
+let w, h, stars = [];
+
+function resize() {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+
+function Star() {
+  this.x = Math.random() * w;
+  this.y = Math.random() * h;
+  this.z = Math.random() * 1000;
+}
+
+Star.prototype.update = function() {
+  this.z -= 0.5;
+  if (this.z <= 0) {
+    this.z = 1000;
+    this.x = Math.random() * w;
+    this.y = Math.random() * h;
+  }
+};
+
+Star.prototype.draw = function() {
+  const x = (this.x - w / 2) * (1000 / this.z) + w / 2;
+  const y = (this.y - h / 2) * (1000 / this.z) + h / 2;
+  const s = (1000 - this.z) / 1000;
+  const size = s * 2;
+  const opacity = s * 0.4;
+  ctx.fillStyle = `rgba(240, 238, 232, ${opacity})`;
+  ctx.beginPath();
+  ctx.arc(x, y, size, 0, Math.PI * 2);
+  ctx.fill();
+};
+
+function init() {
+  resize();
+  for (let i = 0; i < 300; i++) {
+    stars.push(new Star());
+  }
+}
+
+function animate() {
+  ctx.fillStyle = 'rgba(4, 4, 10, 0.1)';
+  ctx.fillRect(0, 0, w, h);
+  stars.forEach(star => {
+    star.update();
+    star.draw();
+  });
+  requestAnimationFrame(animate);
+}
+
+window.addEventListener('resize', resize);
+init();
+animate();
+
+// ── DATA STRUCTURE ──
+const sectorsData = [
+  {
+    id: 1,
+    emoji: '🌾',
+    name: 'Alimentos & Nutrientes',
+    component: 'Servicios - Distribución',
+    problem: 'Desperdicio alimentario global',
+    regions: {
+      americas: [
+        { flag: '🇺🇸', name: 'Estados Unidos', context: 'Desperdicio masivo en retail y hogares por porciones grandes', intensity: 5 },
+        { flag: '🇧🇷', name: 'Brasil', context: 'Pérdidas post-cosecha por infraestructura de cadena de frío deficiente', intensity: 4 },
+        { flag: '🇲🇽', name: 'México', context: 'Desperdicio en distribución por fragmentación logística', intensity: 4 },
+        { flag: '🇨🇦', name: 'Canadá', context: 'Estándares estéticos estrictos rechazan alimentos perfectamente comestibles', intensity: 3 },
+        { flag: '🇦🇷', name: 'Argentina', context: 'Infraestructura de acopio rural inadecuada para granos', intensity: 3 },
+        { flag: '🇨🇴', name: 'Colombia', context: 'Geografía montañosa dificulta logística de alimentos frescos', intensity: 4 }
+      ],
+      europe: [
+        { flag: '🇬🇧', name: 'Reino Unido', context: 'Confusión en fechas de caducidad genera desperdicio doméstico masivo', intensity: 4 },
+        { flag: '🇩🇪', name: 'Alemania', context: 'Regulación estricta pero cultura de perfección alimentaria', intensity: 3 },
+        { flag: '🇫🇷', name: 'Francia', context: 'Legislación pionera anti-desperdicio pero desafíos en implementación', intensity: 3 },
+        { flag: '🇮🇹', name: 'Italia', context: 'Cultura gastronómica valoriza aprovechamiento pero cadena moderna desperdicia', intensity: 3 },
+        { flag: '🇪🇸', name: 'España', context: 'Sector agrícola excedentario con canales de redistribución débiles', intensity: 4 }
+      ],
+      asia: [
+        { flag: '🇨🇳', name: 'China', context: 'Urbanización acelerada y cambio cultural generan desperdicio creciente', intensity: 5 },
+        { flag: '🇮🇳', name: 'India', context: 'Pérdidas masivas en almacenamiento por plagas e infraestructura', intensity: 5 },
+        { flag: '🇯🇵', name: 'Japón', context: 'Estándares de frescura extremos descartan alimentos prematuramente', intensity: 4 },
+        { flag: '🇮🇩', name: 'Indonesia', context: 'Cadenas de frío inexistentes en zonas rurales', intensity: 4 },
+        { flag: '🇹🇭', name: 'Tailandia', context: 'Exportador agrícola con desperdicio en procesamiento', intensity: 3 }
+      ],
+      africa: [
+        { flag: '🇳🇬', name: 'Nigeria', context: 'Pérdidas post-cosecha alcanzan 50% por falta de infraestructura', intensity: 5 },
+        { flag: '🇰🇪', name: 'Kenia', context: 'Pequeños agricultores sin acceso a mercados generan pérdidas', intensity: 4 },
+        { flag: '🇪🇬', name: 'Egipto', context: 'Subsidios pan generan desperdicio sistémico', intensity: 4 },
+        { flag: '🇿🇦', name: 'Sudáfrica', context: 'Desigualdad: desperdicio en hogares ricos, hambre en pobres', intensity: 4 },
+        { flag: '🇪🇹', name: 'Etiopía', context: 'Infraestructura vial deficiente aísla producción de mercados', intensity: 5 }
+      ],
+      oceania: [
+        { flag: '🇦🇺', name: 'Australia', context: 'Hogares desperdician 20% de compras por porciones grandes', intensity: 4 },
+        { flag: '🇳🇿', name: 'Nueva Zelanda', context: 'Exportador con desperdicio doméstico paradójico', intensity: 3 }
+      ]
+    }
+  },
+  {
+    id: 2,
+    emoji: '🩺',
+    name: 'Salud & Farmacéutica',
+    component: 'Servicios - Atención hospitalaria',
+    problem: 'Desigualdad en acceso a atención médica',
+    regions: {
+      americas: [
+        { flag: '🇺🇸', name: 'Estados Unidos', context: 'Sistema fragmentado deja millones sin seguro o con cobertura inadecuada', intensity: 4 },
+        { flag: '🇧🇷', name: 'Brasil', context: 'SUS universal pero con enormes brechas entre sectores público y privado', intensity: 5 },
+        { flag: '🇲🇽', name: 'México', context: 'Zonas rurales sin médicos ni hospitales funcionales', intensity: 5 },
+        { flag: '🇭🇹', name: 'Haití', context: 'Colapso sistema de salud con acceso mínimo nacional', intensity: 5 },
+        { flag: '🇵🇪', name: 'Perú', context: 'Geografía andina aísla comunidades de servicios de salud', intensity: 5 }
+      ],
+      europe: [
+        { flag: '🇬🇧', name: 'Reino Unido', context: 'NHS con listas de espera de meses para procedimientos no urgentes', intensity: 3 },
+        { flag: '🇬🇷', name: 'Grecia', context: 'Crisis económica deterioró infraestructura sanitaria', intensity: 4 },
+        { flag: '🇷🇴', name: 'Rumanía', context: 'Sistema de salud subfinanciado con migración de médicos', intensity: 4 },
+        { flag: '🇵🇹', name: 'Portugal', context: 'Interior rural sin especialistas médicos', intensity: 3 }
+      ],
+      asia: [
+        { flag: '🇮🇳', name: 'India', context: 'Inequidad extrema: élites con atención de primer mundo, mayoría sin acceso básico', intensity: 5 },
+        { flag: '🇵🇭', name: 'Filipinas', context: 'Islas remotas sin médicos ni medicamentos', intensity: 5 },
+        { flag: '🇵🇰', name: 'Pakistán', context: 'Conflictos y pobreza colapsan sistema de salud', intensity: 5 },
+        { flag: '🇧🇩', name: 'Bangladesh', context: 'Densidad poblacional satura hospitales públicos', intensity: 5 },
+        { flag: '🇲🇲', name: 'Myanmar', context: 'Crisis política destruye acceso a servicios básicos', intensity: 5 }
+      ],
+      africa: [
+        { flag: '🇨🇩', name: 'R.D. Congo', context: 'Conflicto armado deja áreas sin ningún servicio de salud', intensity: 5 },
+        { flag: '🇸🇴', name: 'Somalia', context: 'Estado frágil con infraestructura sanitaria inexistente', intensity: 5 },
+        { flag: '🇹🇿', name: 'Tanzania', context: 'Zonas rurales sin médicos, ratios médico-paciente alarmantes', intensity: 5 },
+        { flag: '🇳🇬', name: 'Nigeria', context: 'Sistema de salud colapsado, médicos migrando masivamente', intensity: 5 },
+        { flag: '🇪🇹', name: 'Etiopía', context: 'Poblaciones pastoriles nómadas sin acceso a servicios', intensity: 5 }
+      ],
+      oceania: [
+        { flag: '🇵🇬', name: 'Papúa Nueva Guinea', context: 'Geografía extrema aísla comunidades de hospitales', intensity: 5 },
+        { flag: '🇫🇯', name: 'Fiji', context: 'Islas remotas sin médicos permanentes', intensity: 4 }
+      ]
+    }
+  },
+  {
+    id: 3,
+    emoji: '🏙️',
+    name: 'Vivienda & Servicios',
+    component: 'Servicios - Agua potable',
+    problem: 'Acceso universal a agua potable',
+    regions: {
+      americas: [
+        { flag: '🇧🇴', name: 'Bolivia', context: 'Altiplano con fuentes de agua agotándose por cambio climático', intensity: 5 },
+        { flag: '🇭🇹', name: 'Haití', context: 'Infraestructura hídrica destruida, agua contaminada generalizada', intensity: 5 },
+        { flag: '🇳🇮', name: 'Nicaragua', context: 'Zonas rurales sin conexión a red de agua potable', intensity: 4 },
+        { flag: '🇲🇽', name: 'México', context: 'Ciudad de México con estrés hídrico creciente y fugas masivas', intensity: 4 }
+      ],
+      europe: [
+        { flag: '🇷🇴', name: 'Rumanía', context: 'Zonas rurales sin agua corriente en hogares', intensity: 3 },
+        { flag: '🇧🇬', name: 'Bulgaria', context: 'Infraestructura hídrica envejecida con pérdidas', intensity: 3 }
+      ],
+      asia: [
+        { flag: '🇮🇳', name: 'India', context: 'Acuíferos agotándose, crisis hídrica en múltiples ciudades', intensity: 5 },
+        { flag: '🇵🇰', name: 'Pakistán', context: 'Escasez hídrica agravada por mala gestión y contaminación', intensity: 5 },
+        { flag: '🇧🇩', name: 'Bangladesh', context: 'Arsénico natural contamina agua subterránea', intensity: 5 },
+        { flag: '🇾🇪', name: 'Yemen', context: 'Conflicto armado y sequía generan crisis hídrica humanitaria', intensity: 5 },
+        { flag: '🇦🇫', name: 'Afganistán', context: 'Infraestructura destruida, agua contaminada', intensity: 5 }
+      ],
+      africa: [
+        { flag: '🇨🇩', name: 'R.D. Congo', context: 'Paradoja: abundancia de agua pero sin infraestructura de acceso', intensity: 5 },
+        { flag: '🇹🇩', name: 'Chad', context: 'Lago Chad desapareciendo, población sin alternativas', intensity: 5 },
+        { flag: '🇸🇴', name: 'Somalia', context: 'Sequías recurrentes y conflicto impiden acceso', intensity: 5 },
+        { flag: '🇪🇹', name: 'Etiopía', context: 'Población rural sin agua potable, enfermedades hídricas endémicas', intensity: 5 },
+        { flag: '🇸🇩', name: 'Sudán', context: 'Conflicto y desertificación colapsan acceso al agua', intensity: 5 }
+      ],
+      oceania: [
+        { flag: '🇵🇬', name: 'Papúa Nueva Guinea', context: 'Comunidades montañosas sin sistemas de agua', intensity: 4 }
+      ]
+    }
+  },
+  {
+    id: 4,
+    emoji: '📚',
+    name: 'Educación & Profesiones',
+    component: 'Servicios - Educación superior',
+    problem: 'Desconexión educación-mercado laboral',
+    regions: {
+      americas: [
+        { flag: '🇺🇸', name: 'Estados Unidos', context: 'Deuda estudiantil masiva sin garantía de empleo relevante', intensity: 4 },
+        { flag: '🇧🇷', name: 'Brasil', context: 'Carreras tradicionales saturadas, nuevas habilidades sin oferta educativa', intensity: 4 },
+        { flag: '🇲🇽', name: 'México', context: 'Currículos obsoletos formando para empleos inexistentes', intensity: 4 },
+        { flag: '🇨🇴', name: 'Colombia', context: 'Brecha entre educación técnica y superior genera desempleo profesional', intensity: 4 }
+      ],
+      europe: [
+        { flag: '🇪🇸', name: 'España', context: 'Desempleo juvenil alto pese a educación terciaria extendida', intensity: 4 },
+        { flag: '🇮🇹', name: 'Italia', context: 'Sistema educativo rígido sin adaptación a economía digital', intensity: 4 },
+        { flag: '🇬🇷', name: 'Grecia', context: 'Crisis económica revela desconexión entre títulos y empleabilidad', intensity: 5 }
+      ],
+      asia: [
+        { flag: '🇮🇳', name: 'India', context: 'Graduados masivos en ingeniería sin habilidades demandadas por industria', intensity: 5 },
+        { flag: '🇵🇭', name: 'Filipinas', context: 'Educación superior masiva pero empleos de call center', intensity: 4 },
+        { flag: '🇮🇩', name: 'Indonesia', context: 'Brecha entre educación formal y habilidades emprendedoras', intensity: 4 },
+        { flag: '🇵🇰', name: 'Pakistán', context: 'Sistema educativo colonial sin actualización por décadas', intensity: 5 }
+      ],
+      africa: [
+        { flag: '🇳🇬', name: 'Nigeria', context: 'Graduados universitarios sin empleos, economía informal dominante', intensity: 5 },
+        { flag: '🇰🇪', name: 'Kenia', context: 'Educación tradicional vs necesidades de economía digital emergente', intensity: 4 },
+        { flag: '🇪🇬', name: 'Egipto', context: 'Sobreeducación en carreras tradicionales, subempleo masivo', intensity: 5 },
+        { flag: '🇿🇦', name: 'Sudáfrica', context: 'Apartheid educativo heredado genera desigualdad en empleabilidad', intensity: 5 }
+      ],
+      oceania: [
+        { flag: '🇦🇺', name: 'Australia', context: 'Deuda estudiantil creciente con retornos laborales decrecientes', intensity: 3 }
+      ]
+    }
+  },
+  {
+    id: 5,
+    emoji: '✈️',
+    name: 'Transporte & Logística',
+    component: 'Servicios - Transporte urbano',
+    problem: 'Congestión urbana insostenible',
+    regions: {
+      americas: [
+        { flag: '🇧🇷', name: 'São Paulo', context: 'Mega-ciudad con horas de congestión diaria, impacto económico masivo', intensity: 5 },
+        { flag: '🇲🇽', name: 'Ciudad de México', context: 'Expansión urbana sin planeación genera parálisis vial', intensity: 5 },
+        { flag: '🇺🇸', name: 'Los Angeles', context: 'Dependencia automotriz extrema colapsa autopistas', intensity: 5 },
+        { flag: '🇨🇴', name: 'Bogotá', context: 'Transmilenio saturado, automóviles creciendo exponencialmente', intensity: 4 }
+      ],
+      europe: [
+        { flag: '🇬🇧', name: 'Londres', context: 'Peaje urbano mitiga pero no resuelve congestión', intensity: 3 },
+        { flag: '🇮🇹', name: 'Roma', context: 'Centro histórico colapsado por tráfico', intensity: 4 },
+        { flag: '🇹🇷', name: 'Estambul', context: 'Mega-ciudad transcontinental con congestión extrema', intensity: 5 }
+      ],
+      asia: [
+        { flag: '🇮🇳', name: 'Delhi', context: 'Contaminación y congestión extremas, infraestructura desbordada', intensity: 5 },
+        { flag: '🇮🇩', name: 'Jakarta', context: 'Una de las ciudades más congestionadas del mundo', intensity: 5 },
+        { flag: '🇵🇭', name: 'Manila', context: 'Congestión legendaria, horas perdidas diariamente', intensity: 5 },
+        { flag: '🇹🇭', name: 'Bangkok', context: 'Expansión sin planeación genera tráfico permanente', intensity: 5 },
+        { flag: '🇨🇳', name: 'Beijing', context: 'Restricciones vehiculares no resuelven crecimiento urbano', intensity: 5 }
+      ],
+      africa: [
+        { flag: '🇳🇬', name: 'Lagos', context: 'Mega-ciudad con infraestructura vial colapsada', intensity: 5 },
+        { flag: '🇪🇬', name: 'El Cairo', context: 'Densidad extrema sin transporte público masivo eficiente', intensity: 5 },
+        { flag: '🇰🇪', name: 'Nairobi', context: 'Crecimiento acelerado sin expansión de infraestructura', intensity: 4 }
+      ],
+      oceania: [
+        { flag: '🇦🇺', name: 'Sydney', context: 'Expansión suburbana genera dependencia automotriz', intensity: 4 }
+      ]
+    }
+  },
+  {
+    id: 6,
+    emoji: '⚡',
+    name: 'Energía & Petróleo',
+    component: 'Infraestructura - Redes',
+    problem: 'Redes no diseñadas para renovables',
+    regions: {
+      americas: [
+        { flag: '🇺🇸', name: 'California', context: 'Generación renovable masiva sin capacidad de almacenamiento ni transmisión', intensity: 4 },
+        { flag: '🇧🇷', name: 'Brasil', context: 'Hidroeléctrica dominante vulnerable a sequías, diversificación lenta', intensity: 3 },
+        { flag: '🇨🇱', name: 'Chile', context: 'Sol del norte sin conexión a centros de consumo del sur', intensity: 4 }
+      ],
+      europe: [
+        { flag: '🇩🇪', name: 'Alemania', context: 'Energiewende enfrenta problemas de estabilidad de red', intensity: 4 },
+        { flag: '🇪🇸', name: 'España', context: 'Renovable abundante pero red no maneja variabilidad', intensity: 4 },
+        { flag: '🇬🇧', name: 'Reino Unido', context: 'Eólica offshore sin infraestructura de transmisión adecuada', intensity: 3 }
+      ],
+      asia: [
+        { flag: '🇨🇳', name: 'China', context: 'Capacidad renovable masiva con desperdicio por curtailment', intensity: 5 },
+        { flag: '🇮🇳', name: 'India', context: 'Expansión solar sin actualización de red', intensity: 5 },
+        { flag: '🇯🇵', name: 'Japón', context: 'Red fragmentada dificulta integración renovable post-Fukushima', intensity: 4 }
+      ],
+      africa: [
+        { flag: '🇿🇦', name: 'Sudáfrica', context: 'Dependencia de carbón con renovables sin conexión', intensity: 4 },
+        { flag: '🇰🇪', name: 'Kenia', context: 'Potencial geotérmico sin red para distribuirlo', intensity: 3 }
+      ],
+      oceania: [
+        { flag: '🇦🇺', name: 'Australia', context: 'Solar doméstico masivo desestabiliza redes locales', intensity: 4 }
+      ]
+    }
+  },
+  {
+    id: 7,
+    emoji: '📡',
+    name: 'Comunicaciones & Internet',
+    component: 'Servicios - Internet',
+    problem: 'Brecha digital global persistente',
+    regions: {
+      americas: [
+        { flag: '🇧🇷', name: 'Amazonas brasileña', context: 'Poblaciones ribereñas sin conectividad alguna', intensity: 5 },
+        { flag: '🇲🇽', name: 'Chiapas', context: 'Comunidades indígenas aisladas digitalmente', intensity: 5 },
+        { flag: '🇺🇸', name: 'Rural americana', context: 'Áreas rurales sin banda ancha, left behind digital', intensity: 4 }
+      ],
+      europe: [
+        { flag: '🇷🇴', name: 'Rumanía rural', context: 'Interior sin conectividad fija de calidad', intensity: 4 },
+        { flag: '🇧🇬', name: 'Bulgaria rural', context: 'Brecha digital entre Sofía y zonas rurales', intensity: 4 }
+      ],
+      asia: [
+        { flag: '🇮🇳', name: 'India rural', context: '500 millones sin acceso a internet de calidad', intensity: 5 },
+        { flag: '🇵🇰', name: 'Pakistán', context: 'Alfabetización digital mínima, conectividad costosa', intensity: 5 },
+        { flag: '🇧🇩', name: 'Bangladesh', context: 'Conectividad móvil cara para población de bajos ingresos', intensity: 5 },
+        { flag: '🇲🇲', name: 'Myanmar', context: 'Crisis política y apagones de internet intencionales', intensity: 5 }
+      ],
+      africa: [
+        { flag: '🇨🇩', name: 'R.D. Congo', context: 'Uno de los países menos conectados del mundo', intensity: 5 },
+        { flag: '🇳🇪', name: 'Níger', context: 'Penetración de internet bajo 5%', intensity: 5 },
+        { flag: '🇪🇹', name: 'Etiopía', context: 'Monopolio estatal con conectividad limitada', intensity: 5 },
+        { flag: '🇸🇴', name: 'Somalia', context: 'Infraestructura inexistente excepto en ciudades', intensity: 5 }
+      ],
+      oceania: [
+        { flag: '🇵🇬', name: 'Papúa Nueva Guinea', context: 'Geografía extrema impide conectividad rural', intensity: 5 }
+      ]
+    }
+  },
+  {
+    id: 8,
+    emoji: '🏦',
+    name: 'Financiero & Seguros',
+    component: 'Servicios - Banca',
+    problem: 'Exclusión financiera masiva',
+    regions: {
+      americas: [
+        { flag: '🇲🇽', name: 'México rural', context: 'Población sin bancarizar, dependencia de remesas en efectivo', intensity: 4 },
+        { flag: '🇬🇹', name: 'Guatemala', context: 'Población indígena excluida del sistema financiero', intensity: 5 },
+        { flag: '🇭🇹', name: 'Haití', context: 'Sistema financiero colapsado, economía en efectivo', intensity: 5 }
+      ],
+      europe: [
+        { flag: '🇷🇴', name: 'Rumanía', context: 'Población rural sin acceso a servicios bancarios', intensity: 3 }
+      ],
+      asia: [
+        { flag: '🇮🇳', name: 'India', context: 'Cientos de millones sin cuenta bancaria pese a iniciativas digitales', intensity: 5 },
+        { flag: '🇵🇰', name: 'Pakistán', context: 'Mujeres excluidas del sistema financiero por barreras culturales', intensity: 5 },
+        { flag: '🇧🇩', name: 'Bangladesh', context: 'Microfinanzas extensas pero banca formal inaccesible', intensity: 5 },
+        { flag: '🇵🇭', name: 'Filipinas', context: 'Islas remotas sin sucursales bancarias', intensity: 4 }
+      ],
+      africa: [
+        { flag: '🇰🇪', name: 'Kenia', context: 'M-Pesa pionero pero banca formal aún limitada', intensity: 3 },
+        { flag: '🇳🇬', name: 'Nigeria', context: 'Economía informal dominante, población sin bancarizar', intensity: 5 },
+        { flag: '🇨🇩', name: 'R.D. Congo', context: 'Sistema bancario mínimo, economía en efectivo', intensity: 5 },
+        { flag: '🇪🇹', name: 'Etiopía', context: 'Población rural sin documentos para abrir cuentas', intensity: 5 }
+      ],
+      oceania: [
+        { flag: '🇵🇬', name: 'Papúa Nueva Guinea', context: 'Comunidades tribales sin acceso a servicios financieros', intensity: 5 }
+      ]
+    }
+  },
+  {
+    id: 9,
+    emoji: '🎭',
+    name: 'Entretenimiento & Turismo',
+    component: 'Servicios - Turismo',
+    problem: 'Turismo masivo destruyendo destinos',
+    regions: {
+      americas: [
+        { flag: '🇲🇽', name: 'Cancún', context: 'Desarrollo turístico destruyendo ecosistemas costeros', intensity: 5 },
+        { flag: '🇵🇪', name: 'Machu Picchu', context: 'Sobre-visitación deteriora sitio arqueológico', intensity: 5 },
+        { flag: '🇧🇷', name: 'Fernando de Noronha', context: 'Isla paradisíaca colapsando bajo presión turística', intensity: 4 }
+      ],
+      europe: [
+        { flag: '🇮🇹', name: 'Venecia', context: 'Ciudad patrimonio expulsando residentes por turismo masivo', intensity: 5 },
+        { flag: '🇪🇸', name: 'Barcelona', context: 'Anti-turismo por gentrificación y masificación', intensity: 5 },
+        { flag: '🇭🇷', name: 'Dubrovnik', context: 'Cruceros vierten miles de turistas diariamente', intensity: 5 },
+        { flag: '🇮🇸', name: 'Islandia', context: 'Naturaleza prístina deteriorándose por visitación masiva', intensity: 4 }
+      ],
+      asia: [
+        { flag: '🇹🇭', name: 'Phi Phi Islands', context: 'Arrecifes muriendo por turismo sin regulación', intensity: 5 },
+        { flag: '🇮🇩', name: 'Bali', context: 'Cultura y ecosistemas bajo presión de turismo masivo', intensity: 5 },
+        { flag: '🇳🇵', name: 'Everest', context: 'Basura y muerte por comercialización de ascensos', intensity: 5 },
+        { flag: '🇯🇵', name: 'Kyoto', context: 'Templos saturados, residentes huyendo de barrios turísticos', intensity: 4 }
+      ],
+      africa: [
+        { flag: '🇹🇿', name: 'Zanzíbar', context: 'Desarrollo turístico acelerado sin planeación sostenible', intensity: 4 },
+        { flag: '🇰🇪', name: 'Masai Mara', context: 'Safari turismo impactando fauna y comunidades locales', intensity: 4 }
+      ],
+      oceania: [
+        { flag: '🇦🇺', name: 'Gran Barrera de Coral', context: 'Turismo masivo acelerando blanqueamiento de coral', intensity: 5 }
+      ]
+    }
+  },
+  {
+    id: 10,
+    emoji: '⚖️',
+    name: 'Seguridad & Justicia',
+    component: 'Servicios - Sistema judicial',
+    problem: 'Acceso a justicia para pobres inexistente',
+    regions: {
+      americas: [
+        { flag: '🇧🇷', name: 'Brasil', context: 'Sistema judicial colapsado con años de retraso en causas', intensity: 5 },
+        { flag: '🇲🇽', name: 'México', context: 'Impunidad generalizada, justicia sólo para quien puede pagar', intensity: 5 },
+        { flag: '🇭🇹', name: 'Haití', context: 'Sistema judicial prácticamente inexistente', intensity: 5 },
+        { flag: '🇨🇴', name: 'Colombia', context: 'Conflicto armado heredó desconfianza en instituciones', intensity: 4 }
+      ],
+      europe: [
+        { flag: '🇷🇴', name: 'Rumanía', context: 'Corrupción judicial y barreras de acceso para pobres', intensity: 4 },
+        { flag: '🇬🇷', name: 'Grecia', context: 'Burocracia judicial excluye a población vulnerable', intensity: 3 }
+      ],
+      asia: [
+        { flag: '🇮🇳', name: 'India', context: 'Millones de casos atrasados décadas, justicia inaccesible', intensity: 5 },
+        { flag: '🇵🇰', name: 'Pakistán', context: 'Sistema paralegal tradicional margina justicia formal', intensity: 5 },
+        { flag: '🇧🇩', name: 'Bangladesh', context: 'Población pobre sin representación legal', intensity: 5 },
+        { flag: '🇵🇭', name: 'Filipinas', context: 'Justicia vigilante refleja desconfianza en sistema formal', intensity: 5 }
+      ],
+      africa: [
+        { flag: '🇳🇬', name: 'Nigeria', context: 'Corrupción judicial endémica, pobres sin acceso', intensity: 5 },
+        { flag: '🇨🇩', name: 'R.D. Congo', context: 'Conflicto armado destruye cualquier atisbo de justicia', intensity: 5 },
+        { flag: '🇰🇪', name: 'Kenia', context: 'Sistema judicial lento y costoso excluye a mayoría', intensity: 4 },
+        { flag: '🇿🇦', name: 'Sudáfrica', context: 'Desigualdad extrema en acceso a representación legal', intensity: 4 }
+      ],
+      oceania: [
+        { flag: '🇵🇬', name: 'Papúa Nueva Guinea', context: 'Justicia tribal vs sistema formal, población sin acceso', intensity: 5 }
+      ]
+    }
+  }
+];
+
+// ── STATE MANAGEMENT ──
+let selectedSector = null;
+let selectedScale = null;
+let selectedRegions = [];
+
+// ── RENDER SECTOR BUTTONS ──
+const sectorsQuick = document.getElementById('sectorsQuick');
+sectorsData.forEach(sector => {
+  const btn = document.createElement('button');
+  btn.className = 'sector-quick-btn';
+  btn.innerHTML = `
+    <span class="sector-emoji-small">${sector.emoji}</span>
+    <span>${sector.name}</span>
+  `;
+  btn.onclick = () => selectSector(sector);
+  sectorsQuick.appendChild(btn);
+});
+
+// ── SELECT SECTOR ──
+function selectSector(sector) {
+  selectedSector = sector;
+  
+  // Update button states
+  document.querySelectorAll('.sector-quick-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', i === sector.id - 1);
+  });
+  
+  // Show context
+  document.getElementById('contextPanel').classList.add('active');
+  document.getElementById('contextEmoji').textContent = sector.emoji;
+  document.getElementById('contextSector').textContent = sector.name;
+  document.getElementById('contextComponent').textContent = sector.component;
+  document.getElementById('problemText').textContent = sector.problem;
+  
+  // Show geographic scales
+  document.getElementById('geoScales').classList.add('active');
+  
+  // Smooth scroll
+  setTimeout(() => {
+    document.getElementById('geoScales').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+// ── SELECT SCALE ──
+function selectScale(scale) {
+  selectedScale = scale;
+  
+  // Update scale cards
+  document.querySelectorAll('.scale-card').forEach(card => {
+    card.classList.remove('active');
+  });
+  event.currentTarget.classList.add('active');
+  
+  // Show regions container
+  renderRegionsTabs();
+  document.getElementById('regionsContainer').classList.add('active');
+  
+  // Smooth scroll
+  setTimeout(() => {
+    document.getElementById('regionsContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 100);
+}
+
+// ── RENDER REGIONS TABS ──
+function renderRegionsTabs() {
+  const continents = [
+    { id: 'americas', name: 'Américas', icon: '🌎' },
+    { id: 'europe', name: 'Europa', icon: '🇪🇺' },
+    { id: 'asia', name: 'Asia', icon: '🌏' },
+    { id: 'africa', name: 'África', icon: '🌍' },
+    { id: 'oceania', name: 'Oceanía', icon: '🌊' }
+  ];
+  
+  const tabsContainer = document.getElementById('regionsTabs');
+  const contentsContainer = document.getElementById('regionsContents');
+  
+  tabsContainer.innerHTML = '';
+  contentsContainer.innerHTML = '';
+  
+  continents.forEach((continent, index) => {
+    // Create tab
+    const tab = document.createElement('button');
+    tab.className = 'region-tab' + (index === 0 ? ' active' : '');
+    tab.textContent = `${continent.icon} ${continent.name}`;
+    tab.onclick = () => switchTab(continent.id);
+    tabsContainer.appendChild(tab);
+    
+    // Create content
+    const content = document.createElement('div');
+    content.className = 'regions-content' + (index === 0 ? ' active' : '');
+    content.id = `content-${continent.id}`;
+    
+    const grid = document.createElement('div');
+    grid.className = 'regions-grid';
+    
+    const regions = selectedSector.regions[continent.id] || [];
+    regions.forEach(region => {
+      const card = document.createElement('div');
+      card.className = 'region-card';
+      card.innerHTML = `
+        <span class="region-flag">${region.flag}</span>
+        <h4 class="region-name">${region.name}</h4>
+        <p class="region-context">${region.context}</p>
+        <div class="region-intensity">
+          <span>Intensidad:</span>
+          <div class="intensity-indicator">
+            ${[1,2,3,4,5].map(i => `<span class="intensity-bar ${i <= region.intensity ? 'filled' : ''}"></span>`).join('')}
+          </div>
+        </div>
+      `;
+      card.onclick = () => toggleRegion(region, card);
+      grid.appendChild(card);
+    });
+    
+    content.appendChild(grid);
+    contentsContainer.appendChild(content);
+  });
+}
+
+// ── SWITCH TAB ──
+function switchTab(continentId) {
+  document.querySelectorAll('.region-tab').forEach(tab => tab.classList.remove('active'));
+  document.querySelectorAll('.regions-content').forEach(content => content.classList.remove('active'));
+  
+  event.currentTarget.classList.add('active');
+  document.getElementById(`content-${continentId}`).classList.add('active');
+}
+
+// ── TOGGLE REGION ──
+function toggleRegion(region, cardElement) {
+  const existingIndex = selectedRegions.findIndex(r => r.name === region.name);
+  
+  if (existingIndex >= 0) {
+    selectedRegions.splice(existingIndex, 1);
+    cardElement.classList.remove('selected');
+  } else {
+    selectedRegions.push({
+      ...region,
+      sector: selectedSector.name,
+      sectorEmoji: selectedSector.emoji,
+      scale: selectedScale
+    });
+    cardElement.classList.add('selected');
+  }
+  
+  updateGeographicMap();
+}
+
+// ── UPDATE GEOGRAPHIC MAP ──
+function updateGeographicMap() {
+  if (selectedRegions.length > 0) {
+    const map = document.getElementById('geographicMap');
+    map.classList.add('active');
+    
+    document.getElementById('mapProblem').textContent = selectedSector.problem;
+    
+    // Update stats
+    const scaleLabels = {
+      local: 'Local',
+      national: 'Nacional',
+      regional: 'Regional',
+      global: 'Global'
+    };
+    document.getElementById('statScale').textContent = scaleLabels[selectedScale];
+    document.getElementById('statRegions').textContent = selectedRegions.length;
+    
+    // Calculate coverage (simplified)
+    const coverage = Math.min(selectedRegions.length * 10, 100);
+    document.getElementById('statCoverage').textContent = coverage + '%';
+    
+    // Render regions list
+    const list = document.getElementById('mapRegionsList');
+    list.innerHTML = selectedRegions.map(region => `
+      <div class="map-region-card">
+        <span class="map-region-flag">${region.flag}</span>
+        <div class="map-region-info">
+          <div class="map-region-name">${region.name}</div>
+          <div class="map-region-scale">${scaleLabels[selectedScale]}</div>
+        </div>
+      </div>
+    `).join('');
+    
+    // Scroll to map
+    setTimeout(() => {
+      map.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }, 300);
+  }
+}
+
+// ── RESET GEOGRAPHY ──
+function resetGeography() {
+  selectedRegions = [];
+  selectedScale = null;
+  document.querySelectorAll('.region-card').forEach(card => card.classList.remove('selected'));
+  document.querySelectorAll('.scale-card').forEach(card => card.classList.remove('active'));
+  document.getElementById('geographicMap').classList.remove('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ── COMPLETE ECOSYSTEM ──
+function completeEcosystem() {
+  if (selectedRegions.length === 0) {
+    alert('Por favor selecciona al menos una zona geográfica para continuar.');
+    return;
+  }
+  
+  const scaleLabels = {
+    local: 'Local',
+    national: 'Nacional',
+    regional: 'Regional',
+    global: 'Global'
+  };
+  
+  const summary = `
+🌍 ECOSISTEMA GEOGRÁFICO COMPLETO
+
+Sector: ${selectedSector.emoji} ${selectedSector.name}
+Problema: ${selectedSector.problem}
+
+Escala: ${scaleLabels[selectedScale]}
+
+Zonas geográficas identificadas (${selectedRegions.length}):
+${selectedRegions.map(r => `${r.flag} ${r.name} - Intensidad: ${'⭐'.repeat(r.intensity)}`).join('\n')}
+
+¡Felicitaciones! Has completado el mapeo completo de tu ecosistema:
+✓ Sector y problema identificado
+✓ Consumidores mapeados (usuarios, decisores, influenciadores)
+✓ Geografías seleccionadas con contexto específico
+
+Ahora tienes la arquitectura completa para desarrollar tu propuesta diferenciada en el Módulo Cria.
+  `;
+  
+  alert(summary);
+}
+</script>
+
+</body>
+</html>
